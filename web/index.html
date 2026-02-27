@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YT Downloader Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ===== ヘッダー ===== -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="var(--accent)">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-2.74 12.65 12.65 0 0 0-8.45 0A4.83 4.83 0 0 1 4.6 6.69 49.77 49.77 0 0 0 3 12a49.77 49.77 0 0 0 1.6 5.31 4.83 4.83 0 0 1 3.77 2.74 12.65 12.65 0 0 0 8.45 0 4.83 4.83 0 0 1 3.77-2.74A49.77 49.77 0 0 0 21 12a49.77 49.77 0 0 0-1.41-5.31zM9.75 15.02V8.98L15.5 12z"/>
+          </svg>
+          <span>YT Downloader Pro</span>
+        </div>
+        <button class="btn-exit" onclick="App.shutdown()" title="アプリを終了（キャッシュ削除）">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+            <path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
+          </svg>
+          終了
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== ステップインジケーター ===== -->
+    <nav class="step-nav" id="step-nav">
+      <div class="step-item active" data-step="1">
+        <div class="step-circle">1</div>
+        <div class="step-label">URL入力</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" data-step="2">
+        <div class="step-circle">2</div>
+        <div class="step-label">設定</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" data-step="3">
+        <div class="step-circle">3</div>
+        <div class="step-label">フォルダ</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" data-step="4">
+        <div class="step-circle">4</div>
+        <div class="step-label">ダウンロード</div>
+      </div>
+    </nav>
+
+    <!-- ===== メインコンテンツ ===== -->
+    <main class="main">
+
+      <!-- ===== STEP 1: URL入力 ===== -->
+      <section class="step-section active" id="step-1">
+        <div class="card">
+          <h2 class="card-title">YouTube URL を入力</h2>
+          <p class="card-desc">単体動画・再生リスト（プレイリスト）どちらも対応しています。</p>
+
+          <div class="url-row">
+            <input
+              type="text"
+              id="url-input"
+              class="url-input"
+              placeholder="https://www.youtube.com/watch?v=... または プレイリストURL"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button id="fetch-btn" class="btn btn-accent" onclick="App.fetchVideos()">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+              取得
+            </button>
+          </div>
+
+          <div id="fetch-status" class="status-msg"></div>
+        </div>
+
+        <!-- 動画リスト -->
+        <div id="video-grid" class="video-grid hidden"></div>
+
+        <!-- 次へボタン -->
+        <div id="step1-actions" class="step-actions hidden">
+          <div class="video-count" id="video-count"></div>
+          <button class="btn btn-primary" onclick="App.goToStep(2)">
+            次へ：ダウンロード設定
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===== STEP 2: 設定 ===== -->
+      <section class="step-section" id="step-2">
+        <div class="card">
+          <h2 class="card-title">ダウンロード設定</h2>
+
+          <div class="setting-block">
+            <div class="setting-label">コンテナ形式</div>
+            <div class="option-group" id="format-group">
+              <button class="opt-btn active" data-val="mp4" onclick="App.setFormat('mp4',this)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
+                MP4
+              </button>
+              <button class="opt-btn" data-val="webm" onclick="App.setFormat('webm',this)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg>
+                WebM
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <div class="setting-label">画質・音質</div>
+            <div class="option-group" id="quality-group">
+              <button class="opt-btn" data-val="4K" onclick="App.setQuality('4K',this)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3l-1 2h-1V6H9v6h1V9h1l1 2h1l-1.5-3L13 6h-1zm3 6V6h-1v6h1zm3-6h-2v6h2c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 4h-1V8h1v2z"/></svg>
+                4K
+              </button>
+              <button class="opt-btn active" data-val="1080p" onclick="App.setQuality('1080p',this)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/></svg>
+                1080p
+              </button>
+              <button class="opt-btn" data-val="720p" onclick="App.setQuality('720p',this)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/></svg>
+                720p
+              </button>
+              <button class="opt-btn" data-val="480p" onclick="App.setQuality('480p',this)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+                480p
+              </button>
+              <button class="opt-btn" data-val="音声のみ" onclick="App.setQuality('音声のみ',this)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                音声のみ (MP3)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button class="btn btn-secondary" onclick="App.goToStep(1)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg>
+            戻る
+          </button>
+          <button class="btn btn-primary" onclick="App.goToStep(3)">
+            次へ：フォルダ設定
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===== STEP 3: フォルダ構成 ===== -->
+      <section class="step-section" id="step-3">
+        <div class="card folder-card">
+          <h2 class="card-title">フォルダ構成</h2>
+          <p class="card-desc">動画をドラッグ＆ドロップしてフォルダに配置できます。未配置は <code>downloads/</code> 直下に保存されます。</p>
+
+          <div class="workspace">
+            <!-- 左：フォルダツリー -->
+            <div class="folder-panel">
+              <div class="panel-head">
+                <span class="panel-title">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="var(--amber)"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+                  フォルダ構成
+                </span>
+                <button class="btn-sm btn-add" onclick="App.addFolder('')">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                  フォルダ追加
+                </button>
+              </div>
+              <div id="folder-tree" class="folder-tree"></div>
+            </div>
+
+            <!-- 右：動画リスト -->
+            <div class="video-panel">
+              <div class="panel-head">
+                <span class="panel-title">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="var(--blue)"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
+                  動画一覧
+                </span>
+                <span class="assign-hint">← ドラッグして配置</span>
+              </div>
+              <div id="video-assign-list" class="video-assign-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button class="btn btn-secondary" onclick="App.goToStep(2)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg>
+            戻る
+          </button>
+          <button class="btn btn-accent btn-lg" onclick="App.saveAndDownload()">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zm-8 2V5h2v6h1.17L12 13.17 9.83 11H11zm-6 7h14v2H5v-2z"/></svg>
+            ダウンロード開始
+          </button>
+        </div>
+      </section>
+
+      <!-- ===== STEP 4: ダウンロード ===== -->
+      <section class="step-section" id="step-4">
+        <div class="card">
+          <h2 class="card-title">ダウンロード中</h2>
+
+          <!-- 全体進捗 -->
+          <div class="overall-bar" id="overall-bar">
+            <div class="overall-info">
+              <span id="overall-label">準備中...</span>
+              <span id="overall-count"></span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="overall-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <!-- 個別動画リスト -->
+          <div id="dl-list" class="dl-list"></div>
+        </div>
+
+        <div class="step-actions" id="step4-actions" style="display:none">
+          <button class="btn btn-secondary" onclick="App.resetAll()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+            新しいダウンロード
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
